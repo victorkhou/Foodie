@@ -77,13 +77,16 @@ Contains the fundamental game logic classes:
 
 ### src/commands/ - Command System
 
-Extensible command architecture:
+Extensible command architecture with partial matching support:
 
 - **commands.py**: Command infrastructure
-  - `AVAILABLE_COMMANDS`: Registry of all commands
+  - `AVAILABLE_COMMANDS`: Registry of all commands (single source of truth)
   - `Command`: Base class for all commands
   - `QuitCommand`: System command to exit
-  - `CommandRegistry`: Command management and routing
+  - `CommandRegistry`: Command management with exact and partial matching
+    - Exact matching: Full command names and aliases
+    - Partial matching: Commands starting with input (alphabetically sorted)
+    - Dynamic class lookup via `globals()` eliminates manual mapping
 
 - **move.py**: Movement-specific commands
   - `print_minimap()`: ASCII minimap visualization
@@ -156,10 +159,28 @@ from src.core.player import Player
 
 ### Adding a New Command
 
-1. Add command definition to `AVAILABLE_COMMANDS` in `src/commands/commands.py`
-2. Create command class (in existing or new module under `src/commands/`)
-3. Update `CommandRegistry._register_default_commands()` mapping
-4. Command is automatically available in game
+The command system uses dynamic class lookup, requiring only one definition:
+
+1. Create command class (inherit from `Command` base class)
+2. Add command definition to `AVAILABLE_COMMANDS` in `src/commands/commands.py`
+3. Command is automatically registered and available with:
+   - Exact matching (full command name)
+   - Alias matching (shortcuts)
+   - Partial matching (first few letters)
+
+Example:
+```python
+# In AVAILABLE_COMMANDS:
+{
+    "class": "InventoryCommand",
+    "name": "inventory",
+    "aliases": ["inv", "i"],
+    "description": "Show player inventory",
+    # Additional parameters passed to constructor as kwargs
+}
+```
+
+The `CommandRegistry` uses `globals()` to dynamically look up command classes by name, eliminating the need for manual class mapping.
 
 ### Adding New Core Functionality
 
@@ -185,6 +206,20 @@ No code changes required - configuration is loaded at runtime.
 3. **Configuration**: Centralized settings for easy customization
 4. **Testability**: Comprehensive test coverage for core functionality
 5. **Modularity**: Logical grouping of related functionality
+6. **User-Friendly Input**: Partial command matching for faster gameplay
+
+## Command Matching System
+
+The command system supports three types of matching:
+
+1. **Exact Match**: Full command name (e.g., "quit")
+2. **Alias Match**: Shortcut aliases (e.g., "q" for "quit")
+3. **Partial Match**: Beginning of command name (e.g., "qu" for "quit")
+
+When multiple commands could match a partial input, the system selects the first match alphabetically. For example:
+- "e" → "east" (not "exit" if both existed)
+- "s" → "south" (alias match takes precedence)
+- "so" → "south" (partial match)
 
 ## Version History
 

@@ -2,6 +2,8 @@
 Movement and minimap functionality for VTest.
 
 This module contains commands related to player movement and map visualization.
+All movement commands inherit from the base Command class pattern and support
+both exact and partial command matching.
 """
 
 from typing import List
@@ -14,9 +16,18 @@ from src import config
 # MINIMAP UTILITIES
 # =============================================================================
 
-
 def print_minimap(player: Player, game_map: Map):
-    """Display an ASCII minimap showing the player and surrounding positions."""
+    """
+    Display an ASCII minimap showing the player and surrounding positions.
+    
+    The minimap shows a grid centered on the player's current position,
+    with different characters representing the player, valid spaces, and
+    out-of-bounds areas. The size is controlled by config.MINIMAP_RADIUS.
+    
+    Args:
+        player: The player object
+        game_map: The game map object
+    """
     x, y, z = player.get_position()
     
     print(f"\nCurrent position: ({x}, {y}, {z})")
@@ -59,9 +70,13 @@ def print_minimap(player: Player, game_map: Map):
 # MOVEMENT COMMAND CLASSES
 # =============================================================================
 
-
 class LookCommand:
-    """Command to display current position and minimap."""
+    """
+    Command to display current position and minimap.
+    
+    This command shows the player's current coordinates and renders
+    an ASCII minimap of the surrounding area.
+    """
     
     def __init__(self, name: str, aliases: List[str], description: str):
         """
@@ -77,26 +92,50 @@ class LookCommand:
         self.description = description
     
     def execute(self, player: Player, game_map: Map) -> bool:
+        """
+        Display the minimap.
+        
+        Args:
+            player: The player object
+            game_map: The game map object
+            
+        Returns:
+            True to continue the game
+        """
         print_minimap(player, game_map)
         return True
     
     def matches(self, input_str: str) -> bool:
-        """Check if the input matches this command."""
+        """
+        Check if the input exactly matches this command's name or aliases.
+        
+        Args:
+            input_str: User input string
+            
+        Returns:
+            True if input matches name or any alias (case-insensitive)
+        """
         return input_str.lower() in [self.name.lower()] + [a.lower() for a in self.aliases]
 
 
 class MoveCommand:
-    """Base class for movement commands."""
+    """
+    Command for directional movement (north, south, east, west).
+    
+    This class handles all directional movement by dynamically calling
+    the appropriate movement method on the player object based on the
+    move_func parameter.
+    """
     
     def __init__(self, name: str, aliases: List[str], description: str, move_func: str):
         """
         Initialize a movement command.
         
         Args:
-            name: Primary name of the command
-            aliases: List of alternative names/shortcuts
+            name: Primary name of the command (e.g., "north")
+            aliases: List of alternative names/shortcuts (e.g., ["n"])
             description: Description of what the command does
-            move_func: Name of the player method to call for movement
+            move_func: Name of the player method to call for movement (e.g., "move_north")
         """
         self.name = name
         self.aliases = aliases
@@ -104,6 +143,19 @@ class MoveCommand:
         self.move_func = move_func
     
     def execute(self, player: Player, game_map: Map) -> bool:
+        """
+        Execute the movement command.
+        
+        Attempts to move the player in the specified direction and displays
+        the result. Shows the updated minimap on successful movement.
+        
+        Args:
+            player: The player object
+            game_map: The game map object
+            
+        Returns:
+            True to continue the game
+        """
         move_method = getattr(player, self.move_func)
         if move_method():
             print(f"✓ Moved {self.name}")
@@ -113,5 +165,13 @@ class MoveCommand:
         return True
     
     def matches(self, input_str: str) -> bool:
-        """Check if the input matches this command."""
+        """
+        Check if the input exactly matches this command's name or aliases.
+        
+        Args:
+            input_str: User input string
+            
+        Returns:
+            True if input matches name or any alias (case-insensitive)
+        """
         return input_str.lower() in [self.name.lower()] + [a.lower() for a in self.aliases]

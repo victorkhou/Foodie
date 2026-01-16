@@ -2,7 +2,15 @@
 """
 VTest - Interactive game loop for the Player-Map Navigation System.
 
-This script uses an extensible command system for handling user input.
+This script provides the main game loop with an extensible command system
+that supports both exact and partial command matching. Players can navigate
+a 3D grid-based map using directional commands.
+
+Features:
+- Partial command matching (e.g., "qu" matches "quit")
+- ASCII minimap visualization
+- Configurable world dimensions and starting position
+- Extensible command registry
 """
 
 from src.core.map import Map
@@ -13,7 +21,12 @@ from src import config
 
 
 def print_map_info(game_map: Map):
-    """Display map boundary information."""
+    """
+    Display map boundary information.
+    
+    Args:
+        game_map: The game map object
+    """
     boundaries = game_map.get_boundaries()
     print(f"Map boundaries: X[{boundaries['min_x']}-{boundaries['max_x']}], "
           f"Y[{boundaries['min_y']}-{boundaries['max_y']}], "
@@ -21,6 +34,12 @@ def print_map_info(game_map: Map):
 
 
 def main():
+    """
+    Main game loop.
+    
+    Initializes the game world, player, and command registry, then enters
+    the main input loop where commands are processed until the player quits.
+    """
     print("=" * 60)
     print("VTest - Player-Map Navigation System")
     print("=" * 60)

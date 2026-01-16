@@ -12,6 +12,7 @@ VTest is an interactive text-based game that allows players to navigate through 
 - **Boundary Detection**: Automatic collision detection at map boundaries
 - **ASCII Minimap**: Visual representation of the player's surroundings
 - **Extensible Commands**: Easy-to-extend command system for adding new features
+- **Partial Command Matching**: Type partial commands (e.g., "qu" for "quit") for faster input
 - **Configurable**: Centralized configuration for world size, player position, and display settings
 
 ## Project Structure
@@ -69,12 +70,23 @@ python main.py
 
 ### Available Commands
 
+Commands support both exact matching and partial matching. You can type the full command name, an alias, or just the beginning of a command name.
+
+**Full Commands:**
 - `north` or `n` - Move north (increase Y coordinate)
 - `south` or `s` - Move south (decrease Y coordinate)
 - `east` or `e` - Move east (increase X coordinate)
 - `west` or `w` - Move west (decrease X coordinate)
 - `look` or `l` - Display current position and minimap
 - `quit` or `q` - Exit the game
+
+**Partial Matching Examples:**
+- `qu` → matches `quit`
+- `lo` → matches `look`
+- `no` → matches `north`
+- `ea` → matches `east`
+
+When multiple commands could match a partial input, the first command alphabetically is selected.
 
 ### Configuration
 
@@ -98,19 +110,28 @@ All tests should pass with 28 total tests (8 map + 17 player + 3 integration).
 
 ## Adding New Commands
 
-1. Add command definition to `AVAILABLE_COMMANDS` in `src/commands/commands.py`
-2. Create command class in appropriate module (or create new module)
-3. Register class in `CommandRegistry._register_default_commands()`
+The command system uses dynamic class lookup via `globals()`, so you only need to define commands in one place:
+
+1. Create your command class (inheriting from `Command` base class)
+2. Add command definition to `AVAILABLE_COMMANDS` in `src/commands/commands.py`
+3. The command is automatically registered and available
 
 Example:
 ```python
+# In AVAILABLE_COMMANDS list:
 {
     "class": "MyCommand",
     "name": "mycommand",
     "aliases": ["mc"],
     "description": "Does something cool",
+    # Any additional parameters are passed to the constructor
 }
 ```
+
+Commands automatically support:
+- Exact matching (full command name)
+- Alias matching (shortcuts)
+- Partial matching (first few letters)
 
 ## Development
 
